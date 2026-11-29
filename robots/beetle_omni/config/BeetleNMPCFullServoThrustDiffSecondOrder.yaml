@@ -15,7 +15,7 @@ controller:
     # replace the first interval of T_step (e.g. for N_steps_short = 5: 5 x 10 ms + 50 ms + 19 x 100 ms).
     # N_steps_short = 0: uniform grid
     # Needs rebuild after changing it! Read by the Python generation, the C++ controller takes the grid from the solver
-    N_steps_short: 10  # <= T_step / T_step_short = 10
+    N_steps_short: 5  # <= T_step / T_step_short = 10
     T_step_short: 0.01  # seconds
 
     # Frame tracked by the MPC cost
@@ -57,11 +57,11 @@ controller:
     Qq_z: 1000
     Qw_xy: 5
     Qw_z: 5
-    Qa: 10.0  # NEEDS TO BE ZERO FOR NULLSPACE CONTROL!
-    Qad: 1.0
-    Qt: 1.0  # NEEDS TO BE ZERO FOR NULLSPACE CONTROL!
-    Qtd: 0.001
-    Qfu: 0.01 # Generated body force
+    Qa: 0.0  # Tuned (no nullspace): 10.0; NEEDS TO BE ZERO FOR NULLSPACE CONTROL!
+    Qad: 1.0  # NEEDS REBUILD AFTER CHANGE FOR NULLSPACE CONTROL!
+    Qt: 0.003 # Tuned (no nullspace): 1.0; NEEDS TO BE <= 0.003 FOR NULLSPACE CONTROL!
+    Qtd: 0.001  # NEEDS REBUILD AFTER CHANGE FOR NULLSPACE CONTROL!
+    Qfu: 0.3  # Generated body force; 0.1 - 1 trades maneuver tracking for compliance to forces the I-term misses
     Qtau: 0.001 # Generated body torque
 
     Rtd_c: 0.001
@@ -70,8 +70,9 @@ controller:
     # Nullspace control:
     # rate [1/s] at which the actuators are pulled toward their rest values (servo angle 0,
     # thrust 0) within the nullspace of the Jacobian
-    nullspace_servo_gain: 0.0 # 3.0  # [1/s]
-    nullspace_thrust_gain: 0.0 # 1.0  # [1/s]
+    # NEEDS REBUILD AFTER CHANGE FOR NULLSPACE CONTROL!
+    nullspace_servo_gain: 3.0  # [1/s]
+    nullspace_thrust_gain: 1.0  # [1/s]
 
     # Slack constraint weights
     linear_slack_weight: 10

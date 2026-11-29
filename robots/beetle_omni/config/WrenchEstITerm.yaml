@@ -11,7 +11,7 @@ controller:
     # disturb_rej
     limit_fx: 1.0
     limit_fy: 1.0
-    limit_fz: 2.0
+    limit_fz: 3.0 # original: 2.0
     limit_mx: 0.5
     limit_my: 0.5
     limit_mz: 0.5

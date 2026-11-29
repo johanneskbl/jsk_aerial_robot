@@ -61,8 +61,8 @@ class MPCTrajPtPub(MPCPubJointTraj):
     def fill_trajectory_points(self, t_elapsed: float) -> MultiDOFJointTrajectory:
         """
         Build a MultiDOFJointTrajectory of length N_nmpc+1 from the 'traj' object,
-        evaluating at times t_elapsed + (0..N)*T_integ (if it's time-varying)
-        or always t_elapsed if the reference is the same across the horizon.
+        evaluating at the node times t_elapsed + t_nodes[i] of the MPC grid (if it's time-varying)
+        or always t_elapsed if the reference is the same across the horizon, but at most at the end of the trajectory.
         """
         multi_dof_joint_traj = MultiDOFJointTrajectory()
 
@@ -79,11 +79,17 @@ class MPCTrajPtPub(MPCPubJointTraj):
 
             # Time used for trajectory generation
             if is_ref_different:
-                t_pred = i * self.T_step
+                t_pred = self.t_nodes[i]
             else:
                 t_pred = 0.0
 
             t_cal = t_elapsed + t_pred
+
+            # Hold the end of the trajectory beyond its total time
+            # NOTE: Once the planner stops, the controller shifts the last horizon forward, so a preview past the end
+            # would show up as a reference jump.
+            if self.traj.check_finished(t_cal):
+                t_cal = self.traj.t_total
 
             # position
             x, y, z, vx, vy, vz, ax, ay, az = self.traj.get_3d_pt(t_cal)
@@ -177,7 +183,7 @@ class MPCSinglePtPub(MPCPubJointTraj):
             traj_pt.velocities.append(Twist())
             traj_pt.accelerations.append(Twist())
 
-            t_pred = i * self.T_step
+            t_pred = self.t_nodes[i]
             traj_pt.time_from_start = rospy.Duration.from_sec(t_elapsed + t_pred)
 
             traj_msg.points.append(traj_pt)

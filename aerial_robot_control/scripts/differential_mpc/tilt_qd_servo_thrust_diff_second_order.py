@@ -37,8 +37,8 @@ class NMPCTiltQdServoThrustDiffSecondOrder(QDNMPCBase):
         self.include_thrust_model = True
         self.include_thrust_derivative = True
         self.include_thrust_second_order = True
-        self.include_differential_allocation = False
-        self.include_nullspace_control = False
+        self.include_differential_allocation = True
+        self.include_nullspace_control = True
         self.include_cog_dist_model = False
         self.include_impedance = False
 
@@ -200,21 +200,17 @@ class NMPCTiltQdServoThrustDiffSecondOrder(QDNMPCBase):
         xr[:, 9] = target_qwxyz[3]  # qz
         # Zero reference for wx, wy, wz (idx: 10, 11, 12)
         if not self.include_nullspace_control:
-            xr[:, self.servo_start_idx + 0] = a_ref[0]  # TODO: The servo reference is ill defined and therefore should be avoided at all
+            # The servo reference is ill defined and therefore should be avoided at all
+            xr[:, self.servo_start_idx + 0] = a_ref[0]
             xr[:, self.servo_start_idx + 1] = a_ref[1]
             xr[:, self.servo_start_idx + 2] = a_ref[2]
             xr[:, self.servo_start_idx + 3] = a_ref[3]
-            # Zero reference for servo velocity
-            xr[:, self.thrust_start_idx + 0] = ft_ref[0]
-            xr[:, self.thrust_start_idx + 1] = ft_ref[1]
-            xr[:, self.thrust_start_idx + 2] = ft_ref[2]
-            xr[:, self.thrust_start_idx + 3] = ft_ref[3]
-            # Zero reference for thrust velocity
-        else:
-            if self.params["Qa"] > 0.0 or self.params["Qt"] > 0.0:
-                raise ValueError(
-                    "Qa and Qt must be 0 when including nullspace control, as the actuator states are not tracked to a reference but only to the nullspace target."
-                )
+        # Zero reference for servo velocity
+        xr[:, self.thrust_start_idx + 0] = ft_ref[0]
+        xr[:, self.thrust_start_idx + 1] = ft_ref[1]
+        xr[:, self.thrust_start_idx + 2] = ft_ref[2]
+        xr[:, self.thrust_start_idx + 3] = ft_ref[3]
+        # Zero reference for thrust velocity
         if self.include_differential_allocation:
             xr[:, self.wrench_state_start_idx + 0] = body_forces_ref[0]
             xr[:, self.wrench_state_start_idx + 1] = body_forces_ref[1]
@@ -222,6 +218,13 @@ class NMPCTiltQdServoThrustDiffSecondOrder(QDNMPCBase):
             xr[:, self.wrench_state_start_idx + 3] = body_torques_ref[0]
             xr[:, self.wrench_state_start_idx + 4] = body_torques_ref[1]
             xr[:, self.wrench_state_start_idx + 5] = body_torques_ref[2]
+
+        # With nullspace control, the thrust state may only be weakly tracked to the reference allocation, since it
+        # differs from the nullspace target in tilted flight
+        if self.include_nullspace_control and (self.params["Qa"] != 0.0 or self.params["Qt"] > 0.003):
+            raise ValueError(
+                "Qa must be zero and Qt <= 0.003 when including nullspace control, as larger weights compete with the nullspace target."
+            )
 
         # Assemble input reference
         # NOTE: Reference has to be zero if the cost function already contains the difference of the command to the state

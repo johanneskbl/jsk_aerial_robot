@@ -9,8 +9,8 @@
     <link name="main_body">
       <inertial>
         <origin xyz="0.00000847 0.00023741 0.01491666" rpy="0 0 0"/>
-        <!-- <mass value="2.38432"/>  new main link = 3.146(measurement with ball) - (0.15944×4+0.005×4+0.1030(ball)) -->
-        <mass value="2.53"/>  <!-- new main link = 3.3 (measurement with brush and cables) - (0.15944×4+0.005×4+0.10(brush)) -->
+        <!-- new main link = 3.146(measurement with ball) - (0.15944×4+0.005×4+0.1030(ball)) -->
+        <mass value="2.38432"/>   <!-- mass = 2.53 kg WITH power supply cables -->
         <inertia
             ixx="0.02747704" iyy="0.02676088" izz="0.04047304"
             ixy="-0.00000599" ixz="0.00009626" iyz="0.00006750"/>

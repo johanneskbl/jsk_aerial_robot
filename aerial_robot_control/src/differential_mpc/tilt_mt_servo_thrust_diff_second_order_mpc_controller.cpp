@@ -450,6 +450,13 @@ void TiltMtServoThrustDiffSecondOrderMPC::callbackMPCcfg(aerial_robot_control::N
   if (!config.nmpc_flag)
     return;
 
+  // NOTE: Qad and Qtd also weight the nullspace projector, which is fixed at generation (see qd_nmpc_base.py)
+  if (include_nullspace_control_ && (level == Levels::RECONFIGURE_NMPC_Q_AD || level == Levels::RECONFIGURE_NMPC_Q_TD))
+  {
+    ROS_WARN_STREAM("Qad and Qtd weight the nullspace projector of the model and need a rebuild, they are not changed!");
+    return;
+  }
+
   switch (level)
   {
     case Levels::RECONFIGURE_NMPC_Q_AD: {

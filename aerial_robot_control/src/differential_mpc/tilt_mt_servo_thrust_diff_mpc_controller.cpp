@@ -58,17 +58,21 @@ void TiltMtServoThrustDiffMPC::initMPCCostW()
   if ((nullspace_servo_gain == 0.0 && nullspace_thrust_gain == 0.0) || !hasWrenchState())
   {
     include_nullspace_control_ = false;
+    ROS_INFO("Nullspace control is disable. Reference for the servo and thrust state will be tracked.");
   }
   else
   {
     include_nullspace_control_ = true;
+    ROS_INFO("Nullspace control is enabled. Reference for the servo and thrust state will only be weakly tracked.");
 
-    // For nullspace control, the reference for the servo and thrust state should NOT be tracked
+    // For nullspace control, the reference for the servo state should NOT be tracked and thrust state may only be weakly tracked:
+    // In tilted flight, the reference allocation differs from the nullspace target, so larger weights leave an attitude error,
+    // e.g., 3.8 deg at 90 deg roll for Qt = 0.01. A small Qt lets the rotors of unloaded arms take up thrust again.
     double Qa;
     getParam<double>(mpc_nh_, "Qa", Qa, 1.0);
-    if (Qa != 0.0 || Qt != 0.0)
+    if (Qa != 0.0 || Qt > 0.003)
     {
-      ROS_FATAL("Nullspace control is enabled, but Qa or Qt is not zero. Since the reference must be set to zero this is badly conditioned.");
+      ROS_FATAL("Nullspace control is enabled, but Qa != 0.0 or Qt > 0.003. They compete with the nullspace target.");
     }
   }
 
@@ -210,7 +214,33 @@ void TiltMtServoThrustDiffMPC::allocateToXU(const tf::Vector3& ref_pos_w, const 
                                             const Eigen::VectorXd& ref_wrench_b, std::vector<double>& x,
                                             std::vector<double>& u)
 {
-  TiltMtServoNMPC::allocateToXU(ref_pos_w, ref_vel_w, ref_quat_wt, ref_omega_t, ref_wrench_b, x, u);
+  // The actuators are allocated to the reference wrench minus the model error estimated by the I-term, since the model
+  // adds the I-term as parameters (force in W, torque in B). Otherwise, the wrench and thrust references conflict with the
+  // I-term, e.g., the robot tilts against a lateral I-term force instead of producing it as body force.
+  // Orientation of B w.r.t. W
+  tf::Quaternion ref_quat_wb = ref_quat_wt;
+  if (isTrackingEE())
+  {
+    tf::Vector3 ee_p_b;
+    tf::Quaternion ee_q_be;
+    getTrackingFramePose(ee_p_b, ee_q_be);
+    ref_quat_wb = ref_quat_wt * ee_q_be.inverse();
+  }
+
+  // Wrench of the actuators: reference wrench minus the I-term, transformed from W to B for the force
+  const geometry_msgs::Vector3 iterm_force_w = wrench_est_i_term_.getDistForceW();
+  const geometry_msgs::Vector3 iterm_torque_b = wrench_est_i_term_.getDistTorqueCOG();
+  const tf::Vector3 iterm_force_b =
+      tf::Matrix3x3(ref_quat_wb).transpose() * tf::Vector3(iterm_force_w.x, iterm_force_w.y, iterm_force_w.z);
+  Eigen::VectorXd ref_wrench_act_b = ref_wrench_b;
+  ref_wrench_act_b(0) -= iterm_force_b.x();
+  ref_wrench_act_b(1) -= iterm_force_b.y();
+  ref_wrench_act_b(2) -= iterm_force_b.z();
+  ref_wrench_act_b(3) -= iterm_torque_b.x;
+  ref_wrench_act_b(4) -= iterm_torque_b.y;
+  ref_wrench_act_b(5) -= iterm_torque_b.z;
+
+  TiltMtServoNMPC::allocateToXU(ref_pos_w, ref_vel_w, ref_quat_wt, ref_omega_t, ref_wrench_act_b, x, u);
 
   // Map allocated thrust to the thrust state
   for (int i = 0; i < motor_num_; i++)
@@ -219,12 +249,12 @@ void TiltMtServoThrustDiffMPC::allocateToXU(const tf::Vector3& ref_pos_w, const 
   // Internal wrench state reference
   if (hasWrenchState())
   {
-    x.at(wrench_state_start_idx_ + 0) = ref_wrench_b(0);
-    x.at(wrench_state_start_idx_ + 1) = ref_wrench_b(1);
-    x.at(wrench_state_start_idx_ + 2) = ref_wrench_b(2);
-    x.at(wrench_state_start_idx_ + 3) = ref_wrench_b(3);
-    x.at(wrench_state_start_idx_ + 4) = ref_wrench_b(4);
-    x.at(wrench_state_start_idx_ + 5) = ref_wrench_b(5);
+    x.at(wrench_state_start_idx_ + 0) = ref_wrench_act_b(0);
+    x.at(wrench_state_start_idx_ + 1) = ref_wrench_act_b(1);
+    x.at(wrench_state_start_idx_ + 2) = ref_wrench_act_b(2);
+    x.at(wrench_state_start_idx_ + 3) = ref_wrench_act_b(3);
+    x.at(wrench_state_start_idx_ + 4) = ref_wrench_act_b(4);
+    x.at(wrench_state_start_idx_ + 5) = ref_wrench_act_b(5);
   }
 
   // Zero-out control input since control input is thrust and servo derivative

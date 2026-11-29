@@ -37,6 +37,7 @@ class MPCPubBase(ABC):
             self.T_step = rospy.get_param(f"{robot_name}/controller/nmpc/T_step")
             self.T_samp = rospy.get_param(f"{robot_name}/controller/nmpc/T_samp")
             self.N_nmpc = rospy.get_param(f"{robot_name}/controller/nmpc/NN")
+            self.t_nodes = rospy.get_param(f"{robot_name}/controller/nmpc/time_steps")
             self.nx = rospy.get_param(f"{robot_name}/controller/nmpc/NX")
             self.nu = rospy.get_param(f"{robot_name}/controller/nmpc/NU")
         except KeyError:
@@ -106,7 +107,7 @@ class MPCPubBase(ABC):
                 1,
                 f"{self.namespace}/{self.node_name}: Tracking error: "
                 f"pos_err = {err_px:.3f} m, {err_py:.3f} m, {err_pz:.3f} m, "
-                f"ang_err = {err_roll:.3f} deg, {err_pitch:.3f} deg, {err_yaw:.3f} deg",
+                f"ang_err = {err_roll:.3f} rad, {err_pitch:.3f} rad, {err_yaw:.3f} rad",
             )
 
         # 3) Publish
@@ -125,8 +126,8 @@ class MPCPubBase(ABC):
                     f"\033[1;36m{self.namespace}/{self.node_name}: RMSE of tracking error: \n"
                     f"pos_err_norm = {pos_rmse_norm:.3f} m, \n"
                     f"pos_err = {pos_rmse[0]:.3f} m, {pos_rmse[1]:.3f} m, {pos_rmse[2]:.3f} m, \n"
-                    f"ang_err_norm = {ang_rmse_norm:.3f} deg, \n"
-                    f"ang_err = {ang_rmse[0]:.3f} deg, {ang_rmse[1]:.3f} deg, {ang_rmse[2]:.3f} deg\033[0m"
+                    f"ang_err_norm = {ang_rmse_norm:.3f} rad, \n"
+                    f"ang_err = {ang_rmse[0]:.3f} rad, {ang_rmse[1]:.3f} rad, {ang_rmse[2]:.3f} rad\033[0m"
                 )  # cyan highlight
 
                 self.track_err_calc.reset()

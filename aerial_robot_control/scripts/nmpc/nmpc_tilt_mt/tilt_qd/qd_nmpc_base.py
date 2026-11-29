@@ -624,11 +624,23 @@ class QDNMPCBase(RecedingHorizonBase):
                 # (J @ N ~ 0), so they can be spent on secondary objectives without disturbing
                 # the pose/wrench tracking task.
                 jacobian_wrench = ca.vertcat(jacobian_fu_b, jacobian_tau_b)
+                # Weighted pseudo-inverse pinv(J) = W^-1 @ J^T @ (J @ W^-1 @ J^T)^-1 with the cost weights W of the
+                # actuator velocities, i.e., N projects in the metric of the residual of the secondary task in the cost.
+                # Otherwise (e.g. W = I), thrust [N/s] and servo velocities [rad/s] are mixed differently than in the cost,
+                # so the solver lowers the cost by moving to where the weighted target is small instead of following it,
+                # e.g., to opposing servo tilts of +-60 deg with twice the thrust or a 6 deg attitude error at 90 deg roll.
+                # NOTE: W is fixed at generation, so the weights need a rebuild after changing them.
+                weight_thrust = self.params["Qtd"] if self.include_thrust_second_order else self.params["Rtd_c"]
+                weight_servo = self.params["Qad"] if self.include_servo_second_order else self.params["Rad_c"]
+                weight_inv = ca.diag(ca.vertcat(*[1 / weight_thrust] * self.num_rotors, *[1 / weight_servo] * self.num_servos))
                 # Damped pseudo-inverse for numerical stability at singularities
                 # (e.g. the servo columns of J vanish when the corresponding thrust is zero)
                 # Reference: https://robotics.caltech.edu/~jwb/courses/ME115/handouts/damped.pdf
-                damping_factor = 0.1  # 1e-6  # CHange to higher damping to allow for more non-zero thrust values to map to nullspace
-                pseudo_inverse_jacobian_wrench = ca.mtimes(jacobian_wrench.T, ca.inv(ca.mtimes(jacobian_wrench, jacobian_wrench.T) + damping_factor * ca.MX.eye(jacobian_wrench.shape[0])))
+                damping_factor = 0.1  # 1e-6  # Change to higher damping to allow for more non-zero thrust values to map to nullspace
+                pseudo_inverse_jacobian_wrench = ca.mtimes(
+                    ca.mtimes(weight_inv, jacobian_wrench.T),
+                    ca.inv(ca.mtimes(jacobian_wrench, ca.mtimes(weight_inv, jacobian_wrench.T)) + damping_factor * ca.MX.eye(jacobian_wrench.shape[0]))
+                )
                 nullspace_projector = ca.simplify(ca.MX.eye(jacobian_wrench.shape[1]) - ca.mtimes(pseudo_inverse_jacobian_wrench, jacobian_wrench))
 
                 #### FROM EUGENIO FOR ACCELERATION BASED NULLSPACE ####

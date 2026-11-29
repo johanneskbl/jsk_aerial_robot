@@ -179,6 +179,13 @@ void nmpc::BaseMPC::initGeneralParams()
   mpc_nh_.setParam("NX", mpc_solver_ptr_->NX_);
   mpc_nh_.setParam("NU", mpc_solver_ptr_->NU_);
 
+  /* Set the time of each node relative to node 0 for reference planners */
+  // When using non-uniform grids, the planners need to time the reference appropriately
+  std::vector<double> t_nodes(mpc_solver_ptr_->NN_ + 1, 0.0);
+  for (int i = 0; i < mpc_solver_ptr_->NN_; i++)
+    t_nodes[i + 1] = t_nodes[i] + mpc_solver_ptr_->getTimeStep(i);
+  mpc_nh_.setParam("time_steps", t_nodes);
+
   /* Frame tracked by the MPC cost */
   std::string tracking_frame;
   getParam<std::string>(mpc_nh_, "tracking_frame", tracking_frame, std::string("cog_tracking"));
