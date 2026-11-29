@@ -133,7 +133,10 @@ class MPCPubBase(ABC):
                 self.track_err_calc.reset()
 
             # Shutdown the timer
+            # NOTE: Keep is_finished, since a target check (MPCSinglePtPub) can fail again once the robot leaves the
+            # tolerance, which would block the waiting SMACH state forever without any reference.
             self.tmr_pt_pub.shutdown()
+            return
 
         self.is_finished = self.check_finished(t_has_started)
 

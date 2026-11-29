@@ -46,8 +46,8 @@ controller:
     a_min: -3.15
     a_max: 3.15  # 180 deg + a little bit
 
-    a_vel_min: -11 # 11 / 3 (from Claude due to real / urdf); 8 (from Eugenio)  # rad/s
-    a_vel_max: 11  # rad/s
+    a_vel_min: -10 # 11 / 3 (from Claude due to real / urdf); 8 (from Eugenio)  # rad/s
+    a_vel_max: 10  # rad/s
 
     Qp_xy: 600
     Qp_z: 800
@@ -55,8 +55,8 @@ controller:
     Qv_z: 10
     Qq_xy: 600
     Qq_z: 1000
-    Qw_xy: 5
-    Qw_z: 5
+    Qw_xy: 20  # 5
+    Qw_z: 20  # 5
     Qa: 0.0  # Tuned (no nullspace): 10.0; NEEDS TO BE ZERO FOR NULLSPACE CONTROL!
     Qad: 1.0  # NEEDS REBUILD AFTER CHANGE FOR NULLSPACE CONTROL!
     Qt: 0.003 # Tuned (no nullspace): 1.0; NEEDS TO BE <= 0.003 FOR NULLSPACE CONTROL!
