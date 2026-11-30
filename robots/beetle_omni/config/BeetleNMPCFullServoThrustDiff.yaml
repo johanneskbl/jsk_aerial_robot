@@ -59,7 +59,7 @@ controller:
     Qw_z: 5
     Qa: 10
     Qt: 1
-    Qfu: 0.3 # Generated body force
+    Qfu: 0.03 # Generated body force
     Qtau: 0.001 # Generated body torque
 
     Rtd_c: 0.001  # Thrust velocity
