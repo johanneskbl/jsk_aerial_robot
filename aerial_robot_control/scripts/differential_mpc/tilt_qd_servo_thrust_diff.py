@@ -4,6 +4,7 @@ import numpy as np
 import casadi as ca
 from nmpc.nmpc_tilt_mt.tilt_qd.qd_nmpc_base import QDNMPCBase
 from nmpc.nmpc_tilt_mt.tilt_qd import phys_param_beetle_jetson as phys_jetson
+from differential_mpc.nullspace_target import get_nullspace_velocity_target
 
 class NMPCTiltQdServoThrustDiff(QDNMPCBase):
     """
@@ -92,20 +93,17 @@ class NMPCTiltQdServoThrustDiff(QDNMPCBase):
 
         # - Nullspace secondary task
         if self.include_nullspace_control:
-            # Secondary objective: pull the servo angles back to 0 (and optionally the thrusts
-            # to 0) within the nullspace of the allocation Jacobian, i.e. without changing the
-            # produced wrench. See NMPCTiltQdServoThrustDiffSecondOrder.get_cost_function for
-            # details. In this first-order model the actuator velocities are the control
-            # inputs themselves, so the residual lives in control_y (weights Rtd_c, Rad_c).
-            nullspace_thrust_gain = self.params["nullspace_thrust_gain"]  # [1/s]
-            nullspace_servo_gain = self.params["nullspace_servo_gain"]    # [1/s]
-            thrust_target = 0.0
-            servo_target = 0.0
-            # Derived from first-order actuator dynamics: u_dot = (u_target - u) * gain
-            velocity_target = ca.vertcat(
-                nullspace_thrust_gain * (thrust_target - self.ft_s),
-                nullspace_servo_gain * (servo_target - self.a_s),
+            # Secondary objectives:
+            # 1. Balanced thrust: Pull actuators toward the pseudo-inverse allocation of the current wrench
+            # 2. Zero servos: Pull arms with no thrust toward zero servo angle
+            # In this first-order model the actuator velocities are the control inputs themselves,
+            # so the residual is integrated into control_y weighted with Rtd_c, Rad_c.
+            velocity_target = get_nullspace_velocity_target(
+                self.ft_s, self.a_s, self.rotor_p_b, self.rotor_dr, self.kq_d_kt, self.params
             )
+            # Multiplying the target with the nullspace projector of the wrench Jacobian keeps
+            # only the wrench-invariant part of that motion, so the secondary task cannot
+            # interfere with the pose/wrench tracking objective.
             control_y = ca.simplify(
                 ca.vertcat(self.ftd_c, self.ad_c) - ca.mtimes(nullspace_proj, velocity_target)
             )

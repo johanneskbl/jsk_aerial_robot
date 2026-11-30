@@ -248,6 +248,11 @@ class QDNMPCBase(RecedingHorizonBase):
         p4_b = ca.MX.sym("p4_b", 3)
         p_b = ca.horzcat(p1_b, p2_b, p3_b, p4_b).T
 
+        # Rotor geometry for allocation
+        self.rotor_p_b = [p1_b, p2_b, p3_b, p4_b]
+        self.rotor_dr = [dr1, dr2, dr3, dr4]
+        self.kq_d_kt = kq_d_kt
+
         self.t_rotor = ca.MX.sym("t_rotor")  # Time constant of thrust dynamics
         self.t_servo = ca.MX.sym("t_servo")  # Time constant of servo dynamics
 
@@ -636,7 +641,7 @@ class QDNMPCBase(RecedingHorizonBase):
                 # Damped pseudo-inverse for numerical stability at singularities
                 # (e.g. the servo columns of J vanish when the corresponding thrust is zero)
                 # Reference: https://robotics.caltech.edu/~jwb/courses/ME115/handouts/damped.pdf
-                damping_factor = 0.1  # 1e-6  # Change to higher damping to allow for more non-zero thrust values to map to nullspace
+                damping_factor = 0.1  # 1e-6  # Acts only when close to singularities; change to higher damping to allow for more non-zero thrust values to map to nullspace
                 pseudo_inverse_jacobian_wrench = ca.mtimes(
                     ca.mtimes(weight_inv, jacobian_wrench.T),
                     ca.inv(ca.mtimes(jacobian_wrench, ca.mtimes(weight_inv, jacobian_wrench.T)) + damping_factor * ca.MX.eye(jacobian_wrench.shape[0]))

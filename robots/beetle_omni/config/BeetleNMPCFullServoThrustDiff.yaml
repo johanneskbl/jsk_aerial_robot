@@ -66,11 +66,14 @@ controller:
     Rad_c: 0.1 # Servo angle velocity
 
     # Nullspace control:
-    # rate [1/s] at which the actuators are pulled toward their rest values (servo angle 0,
-    # thrust 0) within the nullspace of the Jacobian
-    # NEEDS REBUILD AFTER CHANGE FOR NULLSPACE CONTROL!
+    # Rate at which the actuators are pulled toward the pseudo-inverse allocation of the current wrench
+    # This incentivizes balanced thrusts, no internal forces, and keeps servo angles 0 when level / +-pi when upside down
+    # Arms with little allocated force are zeroed by the bias nullspace_recenter_force, which fades out with increasing
+    # allocated force.
+    # NEEDS REBUILD AFTER CHANGE!
     nullspace_servo_gain: 0.0  # 3.0  # [1/s]
-    nullspace_thrust_gain: 0.0  # 1.0  # [1/s]
+    nullspace_thrust_gain: 0.0  # 5.0  # [1/s]
+    nullspace_recenter_force: 3.0  # [N]
 
     # Slack constraint weights
     linear_slack_weight: 10

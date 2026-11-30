@@ -4,6 +4,7 @@ import numpy as np
 import casadi as ca
 from nmpc.nmpc_tilt_mt.tilt_qd.qd_nmpc_base import QDNMPCBase
 from nmpc.nmpc_tilt_mt.tilt_qd import phys_param_beetle_jetson as phys_jetson
+from differential_mpc.nullspace_target import get_nullspace_velocity_target
 
 class NMPCTiltQdServoThrustDiffSecondOrder(QDNMPCBase):
     """
@@ -69,25 +70,17 @@ class NMPCTiltQdServoThrustDiffSecondOrder(QDNMPCBase):
         p_t, v_t, qe_w, qe_x, qe_y, qe_z, w_t = self.transform_cost_state()
 
         if self.include_nullspace_control:
-            # Secondary objective: pull the servo angles back to 0 (and optionally the thrusts
-            # to 0) with a P-term for a velocity target vd = - gain * (state - target).
-            # Multiplying vd with the nullspace projector N of the wrench Jacobian keeps
-            # only the wrench-invariant part of that motion, so the secondary task cannot
-            # interfere with the pose/wrench tracking objective. This matters e.g. for
-            # cartwheeling: an unloaded arm (zero thrust) is wrench-wise free, so N passes its
-            # servo target through and the arm is re-centered for the next rotation instead of
-            # being left at its previous angle.
-            nullspace_thrust_gain = self.params["nullspace_thrust_gain"]  # [1/s]
-            nullspace_servo_gain = self.params["nullspace_servo_gain"]    # [1/s]
-            thrust_target = 0.0
-            servo_target = 0.0
-            # Derived from first-order actuator dynamics: u_dot = (u_target - u) * gain
-            velocity_target = ca.vertcat(
-                nullspace_thrust_gain * (thrust_target - self.ft_s),
-                nullspace_servo_gain * (servo_target - self.a_s),
+            # Secondary objectives:
+            # 1. Balanced thrust: Pull actuators toward the pseudo-inverse allocation of the current wrench
+            # 2. Zero servos: Pull arms with no thrust toward zero servo angle
+            velocity_target = get_nullspace_velocity_target(
+                self.ft_s, self.a_s, self.rotor_p_b, self.rotor_dr, self.kq_d_kt, self.params
             )
             # Residual = actuator velocity - achievable (nullspace) part of the target velocity.
-            # NOTE!: the reference for the actuator velocity state entries in the cost must stay 0
+            # Multiplying the target with the nullspace projector of the wrench Jacobian keeps
+            # only the wrench-invariant part of that motion, so the secondary task cannot
+            # interfere with the pose/wrench tracking objective.
+            # NOTE!: The reference for the actuator velocity state entries in the cost must stay 0
             # since they are already tracked to the nullspace target in state_y above.
             velocity_residual = ca.simplify(
                 ca.vertcat(self.ftd_s, self.ad_s) - ca.mtimes(nullspace_proj, velocity_target)
