@@ -49,7 +49,7 @@ physical:  # with original ball and battery
   # Identified first order model: time constant 6~10 ms after a dead time:
   #   t_servo + dead time = 31 ms (see delay_servo_cmd in Servo.yaml).
   # Previous: 0.0480 (kondo's 0.085883)
-  t_servo: 0.015 # (optimal: 0.008 with total cmd delay of 0.031)
+  t_servo: 0.017
   # Velocity predictor: t_servo_rate * d2a/dt2 + da/dt = gain_servo_rate * da_cmd/dt(t - d_in)
   t_servo_rate: 0.021
   gain_servo_rate: 1.0
@@ -68,8 +68,8 @@ physical:  # with original ball and battery
   # Only delay_servo_cmd + delay_servo_meas is identifiable. Bench 2026-11-22 with t_servo = 8 ms: dead time 23 ms from the
   # command to the measured angle (steps from rest: 27 ms), flight 2026-11-21: ~3 ms more. The motion starts ~11 ms after
   # the command (wait for the 5 ms goal write + servo latency), the rest is the servo's acceleration.
-  # Sum = solver time (6.2 ms) + servo_bridge (~0.3 ms) + PC to spinal (~0.3 ms) + dead time (16~21 OR 23-27 ms depending on t_servo)
-  delay_servo_cmd: 0.0246  # in seconds (optimal: 0.031)
+  # Sum = solver time (6.2 ms) + servo_bridge (~0.3 ms) + PC to spinal (~0.3 ms) + dead time (20.6 ms)
+  delay_servo_cmd: 0.0274  # in seconds
 
   # Time constant of the steady-state offset (bias) estimation for each servo
   # Should be >> 1 to compensate static offsets; 0 to disable

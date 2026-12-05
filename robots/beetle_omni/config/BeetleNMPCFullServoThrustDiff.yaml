@@ -46,8 +46,8 @@ controller:
     a_min: -3.15
     a_max: 3.15  # 180 deg + a little bit
 
-    a_vel_min: -10 # 11 / 3 (from Claude due to real / urdf); 8 (from Eugenio)  # rad/s
-    a_vel_max: 10  # rad/s
+    a_vel_min: -9 # 11 / 3 (from Claude due to real / urdf); 8 (from Eugenio)  # rad/s
+    a_vel_max: 9  # rad/s
 
     Qp_xy: 300
     Qp_z: 400
@@ -57,13 +57,13 @@ controller:
     Qq_z: 600
     Qw_xy: 5
     Qw_z: 5
-    Qa: 10
-    Qt: 1
+    Qa: 1.0  # Tuned (no nullspace): 10.0; NEEDS TO BE ZERO FOR NULLSPACE CONTROL!
+    Qt: 2  # Tuned (no nullspace): 1.0; NEEDS TO BE <= 0.003 FOR NULLSPACE CONTROL!
     Qfu: 0.03 # Generated body force
     Qtau: 0.001 # Generated body torque
 
     Rtd_c: 0.001  # Thrust velocity
-    Rad_c: 0.1 # Servo angle velocity
+    Rad_c: 0.1  # Servo angle velocity
 
     # Nullspace control:
     # Rate at which the actuators are pulled toward the pseudo-inverse allocation of the current wrench
