@@ -68,8 +68,8 @@ physical:  # with original ball and battery
   # Only delay_servo_cmd + delay_servo_meas is identifiable. Bench 2026-11-22 with t_servo = 8 ms: dead time 23 ms from the
   # command to the measured angle (steps from rest: 27 ms), flight 2026-11-21: ~3 ms more. The motion starts ~11 ms after
   # the command (wait for the 5 ms goal write + servo latency), the rest is the servo's acceleration.
-  # Sum = solver time (6.2 ms) + servo_bridge (~0.3 ms) + PC to spinal (~0.3 ms) + dead time (20.6 ms)
-  delay_servo_cmd: 0.0274  # in seconds
+  # Sum = solver time (6.2 ms) + servo_bridge (~0.3 ms) + PC to spinal (~0.3 ms) + dead time (18.1 ms)
+  delay_servo_cmd: 0.0259  # in seconds
 
   # Time constant of the steady-state offset (bias) estimation for each servo
   # Should be >> 1 to compensate static offsets; 0 to disable
