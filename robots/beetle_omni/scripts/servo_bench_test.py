@@ -99,8 +99,8 @@ class BenchTestConfig:
     n_steps: int = 10  # setpoints per split of steps (low / middle / high) and of small_steps
     step_hold: float = 1.0  # [s] hold time of each setpoint
     n_small_splits: int = 9  # splits of small_steps, 9 centers them every 40 deg including 0 rad
-    small_step_min: float = math.radians(0.5)  # [rad]
-    small_step_max: float = math.radians(1.0)  # [rad]
+    small_step_min: float = math.radians(1.0)  # [deg] -> [rad]
+    small_step_max: float = math.radians(5.0)  # [deg] -> [rad]
 
     # Rest at angle_neutral before each segment group
     rest_duration: float = 3.0  # [s]
@@ -109,7 +109,7 @@ class BenchTestConfig:
     ramp_duration: float = 5.0  # [s] per rise / fall, linear and logistic
     logistic_steepness: float = 10.0  # larger -> sharper S-curve
     osc_center_angle: float = 0.0  # [rad] center of sine and chirp
-    osc_amplitude_angle: float = 0.15  # [rad]
+    osc_amplitude_angle: float = 1.5  # [rad]
     sine_freq: float = 1.0  # [Hz]
     sine_periods: int = 5
     chirp_freq_start: float = 0.1  # [Hz]
