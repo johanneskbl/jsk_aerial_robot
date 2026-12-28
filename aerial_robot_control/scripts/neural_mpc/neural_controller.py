@@ -1047,15 +1047,15 @@ class NeuralMPC(RecedingHorizonBase):
                 num_constraints += 1
                 num_constraints_e += 1
             # -- Linear term
-            ocp.cost.Zl = self.params["linear_slack_weight"] * np.ones((num_constraints,))
-            ocp.cost.Zu = self.params["linear_slack_weight"] * np.ones((num_constraints,))
-            ocp.cost.Zl_e = self.params["linear_slack_weight"] * np.ones((num_constraints_e,))
-            ocp.cost.Zu_e = self.params["linear_slack_weight"] * np.ones((num_constraints_e,))
+            ocp.cost.zl = self.params["linear_slack_weight"] * np.ones((num_constraints,))
+            ocp.cost.zu = self.params["linear_slack_weight"] * np.ones((num_constraints,))
+            ocp.cost.zl_e = self.params["linear_slack_weight"] * np.ones((num_constraints_e,))
+            ocp.cost.zu_e = self.params["linear_slack_weight"] * np.ones((num_constraints_e,))
             # -- Quadratic term
-            ocp.cost.zl = self.params["quadratic_slack_weight"] * np.ones((num_constraints,))
-            ocp.cost.zu = self.params["quadratic_slack_weight"] * np.ones((num_constraints,))
-            ocp.cost.zl_e = self.params["quadratic_slack_weight"] * np.ones((num_constraints_e,))
-            ocp.cost.zu_e = self.params["quadratic_slack_weight"] * np.ones((num_constraints_e,))
+            ocp.cost.Zl = self.params["quadratic_slack_weight"] * np.ones((num_constraints,))
+            ocp.cost.Zu = self.params["quadratic_slack_weight"] * np.ones((num_constraints,))
+            ocp.cost.Zl_e = self.params["quadratic_slack_weight"] * np.ones((num_constraints_e,))
+            ocp.cost.Zu_e = self.params["quadratic_slack_weight"] * np.ones((num_constraints_e,))
 
         # =====================================================================
         # Model parameters

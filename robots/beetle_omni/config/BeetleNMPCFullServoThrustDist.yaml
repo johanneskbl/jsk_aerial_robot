@@ -51,8 +51,8 @@ controller:
     Rac_d: 250  # difference of ac
 
     # Slack constraint weights
-    linear_slack_weight: 10
-    quadratic_slack_weight: 100
+    linear_slack_weight: 2000
+    quadratic_slack_weight: 10
 
     is_attitude_ctrl: false
     is_body_rate_ctrl: false
