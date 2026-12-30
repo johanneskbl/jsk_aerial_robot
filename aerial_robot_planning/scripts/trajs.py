@@ -69,7 +69,7 @@ class CircleTraj(BaseTraj):
         self.r = 1  # radius in meters
         self.T = 10  # period in seconds
         self.omega = 2 * np.pi / self.T  # angular velocity
-        self.z = 0.2  # height in meters
+        self.z = 0.3  # height in meters
         self.z += 0.27  # height offset in meters for legs; NOTE: ~0.27 is height of legs to offset coordinate system origin
 
     def get_2d_pt(self, t: float) -> Tuple[float, float, float, float, float, float]:
@@ -112,7 +112,7 @@ class LemniscateTraj(BaseTraj):
     def __init__(self, loop_num) -> None:
         super().__init__(loop_num)
         self.a = 1.0  # size of the Lemniscate in meters: amplitude is a in y and a / 2 in x
-        self.z_base = 0.4  # Height in meters
+        self.z_base = 0.6  # Height in meters
         self.z_range = 0.3  # range of z
         assert self.z_base > self.z_range, "z_base must be greater than or equal to z_range to avoid hitting the ground."
         self.z_base += 0.27  # height offset in meters; NOTE: ~0.27 is height of legs to offset coordinate system origin
@@ -207,7 +207,7 @@ class LemniscateTrajOmniOpposite(LemniscateTrajOmni):
 class SetPointTraj(BaseTraj):
     def __init__(self, loop_num) -> None:
         super().__init__(loop_num)
-        self.pos = np.array([0.0, 0.0, 0.7])
+        self.pos = np.array([0.0, 0.0, 0.9])
         self.vel = np.array([0.0, 0.0, 0.0])
         self.acc = np.array([0.0, 0.0, 0.0])
 
