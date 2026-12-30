@@ -808,7 +808,7 @@ void nmpc::TiltMtServoNMPC::setXrUrRef(const tf::Vector3& ref_pos_w, const tf::V
   // For horizon_idx == -1: add a single target point from the navigator (not a full trajectory)
   if (horizon_idx == -1)
   {
-    if (navigator_->getNaviState() == aerial_robot_navigation::TAKEOFF_STATE)
+    if (navigator_->getNaviState() == aerial_robot_navigation::TAKEOFF_STATE || is_warmup_)
     {
       /* Set the reference over the entire horizon */
       // During takeoff, set the reference over the entire horizon to avoid large jump
