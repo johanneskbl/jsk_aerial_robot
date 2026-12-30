@@ -73,10 +73,10 @@ controller:
     Qw_z: 5
     Qa: 2
     Rt: 2
-    Rac_d: 250  # difference of ac
+    Rac_d: 650  # difference of ac (250 with t_servo = 17 ms)
 
     # Slack constraint weights
-    linear_slack_weight: 2000  # must exceed the position cost gained by violating a limit, else the limit is ignored
+    linear_slack_weight: 100
     quadratic_slack_weight: 10
 
     is_attitude_ctrl: false

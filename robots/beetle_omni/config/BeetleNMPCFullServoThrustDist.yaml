@@ -48,10 +48,10 @@ controller:
     Qt: 2  # t is for thrust
 
     Rtc_d: 0.1  # difference of ftc
-    Rac_d: 250  # difference of ac
+    Rac_d: 650  # difference of ac (250 with t_servo = 17 ms)
 
     # Slack constraint weights
-    linear_slack_weight: 2000
+    linear_slack_weight: 100  # 2000
     quadratic_slack_weight: 10
 
     is_attitude_ctrl: false

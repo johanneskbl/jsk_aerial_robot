@@ -70,7 +70,7 @@ controller:
     Rac_d: 250  # difference of ac
 
     # Slack constraint weights
-    linear_slack_weight: 2000
+    linear_slack_weight: 100  # 2000
     quadratic_slack_weight: 10
 
     is_attitude_ctrl: false

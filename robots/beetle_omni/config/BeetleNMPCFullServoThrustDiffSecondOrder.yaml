@@ -78,7 +78,7 @@ controller:
     nullspace_recenter_force: 3.0  # [N]
 
     # Slack constraint weights
-    linear_slack_weight: 2000  # must exceed the position cost gained by violating a limit, else the limit is ignored
+    linear_slack_weight: 100  # 2000  # must exceed the position cost gained by violating a limit, else the limit is ignored
     quadratic_slack_weight: 10
 
     is_attitude_ctrl: false

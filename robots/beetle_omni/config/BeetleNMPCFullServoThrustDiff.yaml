@@ -76,7 +76,7 @@ controller:
     nullspace_recenter_force: 3.0  # [N]
 
     # Slack constraint weights
-    linear_slack_weight: 2000
+    linear_slack_weight: 100
     quadratic_slack_weight: 10
 
     is_attitude_ctrl: false

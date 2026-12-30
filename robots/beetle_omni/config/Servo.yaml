@@ -12,13 +12,14 @@ servo_controller:
     zero_point_offset: 2048
 
     # Gazebo: Effort PID on the gimbal joint with inertia J ~ 1.1e-3 kg m^2 (incl. the virtual thrust link) and joint damping
-    # c = 0.8 Nms/rad (urdf). Step response J*a'' + (c + d)*a' + p*(a - a_cmd) = 0 has the time constant (c + d) / p,
-    # so p = 60 matches t_servo = 15 ms (poles at 13.7 ms and 1.3 ms). Previously p = 5, i.e., 180 ms.
+    # c = 0.8 Nms/rad (urdf). Step response J*a'' + (c + d)*a' + p*(a - a_cmd) = 0 lags the command by c / p (d also acts on
+    # the command steps), so p = 100 matches t_servo = 8 ms (poles at 7.5 ms and 1.5 ms). Previously p = 60, i.e., 13 ms.
+    # Max speed = effort limit (urdf) / c = 8.4 / 0.8 = 10.5 rad/s as measured on the servo bench.
     controller1:
       id: 0
       name: gimbal1
       simulation:
-        pid: {p: 60.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
+        pid: {p: 100.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
         init_value: 0
         type: effort_controllers/JointPositionController
 
@@ -26,7 +27,7 @@ servo_controller:
       id: 1
       name: gimbal2
       simulation:
-        pid: {p: 60.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
+        pid: {p: 100.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
         init_value: 0
         type: effort_controllers/JointPositionController
 
@@ -34,7 +35,7 @@ servo_controller:
       id: 2
       name: gimbal3
       simulation:
-        pid: {p: 60.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
+        pid: {p: 100.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
         init_value: 0
         type: effort_controllers/JointPositionController
 
@@ -42,6 +43,6 @@ servo_controller:
       id: 3
       name: gimbal4
       simulation:
-        pid: {p: 60.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
+        pid: {p: 100.0, i: 0.1, d: 0.1, i_clamp_max: 2.0, i_clamp_min: -2.0}
         init_value: 0
         type: effort_controllers/JointPositionController
