@@ -48,7 +48,7 @@ physical:  # with original ball and battery
   # Dynamixel servo XC330-T181 with self-tuned PID (P 3000, I 50, D 1000)
   # Identified first order model: time constant 8 ms after a dead time:
   # Previous: 0.017 (P 2000, I 100, D 600), 0.0480 (kondo's 0.085883)
-  t_servo: 0.008
+  t_servo: 0.009
   # Velocity predictor: t_servo_rate * d2a/dt2 + da/dt = gain_servo_rate * da_cmd/dt(t - d_in)
   t_servo_rate: 0.012
   gain_servo_rate: 1.0

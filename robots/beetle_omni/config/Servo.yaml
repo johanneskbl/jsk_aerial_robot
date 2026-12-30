@@ -14,7 +14,7 @@ servo_controller:
     # Gazebo: Effort PID on the gimbal joint with inertia J ~ 1.1e-3 kg m^2 (incl. the virtual thrust link) and joint damping
     # c = 0.8 Nms/rad (urdf). Step response J*a'' + (c + d)*a' + p*(a - a_cmd) = 0 lags the command by c / p (d also acts on
     # the command steps), so p = 100 matches t_servo = 8 ms (poles at 7.5 ms and 1.5 ms). Previously p = 60, i.e., 13 ms.
-    # Max speed = effort limit (urdf) / c = 8.4 / 0.8 = 10.5 rad/s as measured on the servo bench.
+    # Max speed = effort limit (urdf) / c = 6.4 / 0.8 = 8 rad/s as reached under load in flight (10.5 rad/s unloaded on the bench).
     controller1:
       id: 0
       name: gimbal1

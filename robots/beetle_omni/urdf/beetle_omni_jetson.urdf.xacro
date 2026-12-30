@@ -139,8 +139,8 @@
       <!-- 12.07.2026 Previously, velocity="3.0" but according to the XC330-T181-T's datasheet
       it has a no load speed of 104rev/min at 11.1V translating to 5.44rad/s (UNDER NO LOAD!) -->
       <!-- 30.11.2026 Previously, velocity="5.0" but bench tests show max servo velocity of 11 rad/s -->
-      <!-- 29.12.2026 Previously, effort="6.6" but with the damping of 0.8 it limits the speed in Gazebo to 6.6 / 0.8 = 8.25 rad/s -->
-      <limit effort="8.4" lower="-3.926991" upper="3.926991" velocity="11.0"/>
+      <!-- 'velocity' must stay well above 'effort / damping', otherwise Gazebo cuts the effort and the servo stutters -->
+      <limit effort="6.6" lower="-3.926991" upper="3.926991" velocity="11.0"/>
       <parent link="rotor_arm${self}"/>
       <child link="gimbal_link${self}"/>
       <origin rpy="0 0 0" xyz="0 0 0"/>
