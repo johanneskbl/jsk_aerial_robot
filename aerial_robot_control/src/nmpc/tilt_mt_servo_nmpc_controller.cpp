@@ -93,6 +93,7 @@ void nmpc::TiltMtServoNMPC::reset()
   // [!] Don't publish actuation here
   // NOTE: Before meas2VecX() since the thrust estimator of derived classes needs a thrust command for each rotor
   flight_cmd_.base_thrust = std::vector<float>(motor_num_, 0.0);
+  touchdown_thrust_ = flight_cmd_.base_thrust;
 
   gimbal_ctrl_cmd_.name.clear();
   gimbal_ctrl_cmd_.position.clear();
@@ -600,6 +601,15 @@ void nmpc::TiltMtServoNMPC::estimateJointStates()
  */
 void nmpc::TiltMtServoNMPC::controlCore()
 {
+  /* Touchdown: Lock the servos at their last command and ramp down the thrust without solving the MPC */
+  const double thrust_ratio = navigator_->getTouchdownThrustRatio();
+  if (thrust_ratio < 1.0)
+  {
+    for (int i = 0; i < motor_num_; i++)
+      flight_cmd_.base_thrust[i] = static_cast<float>(thrust_ratio * touchdown_thrust_[i]);
+    return;
+  }
+
   /* Restore velocity constraints after hovering */
   if (navigator_->getNaviState() == aerial_robot_navigation::HOVER_STATE && has_restored_vel_ == false)
   {
@@ -638,6 +648,7 @@ void nmpc::TiltMtServoNMPC::controlCore()
   if (is_valid && !is_warmup_)
   {
     flight_cmd_.base_thrust = thrust_cmd;
+    touchdown_thrust_ = thrust_cmd;
 
     gimbal_ctrl_cmd_.header.stamp = ros::Time::now();
     for (int i = 0; i < joint_num_; i++)
@@ -684,7 +695,8 @@ void nmpc::TiltMtServoNMPC::prepareMPCRef()
       ROS_INFO("No traj msg for 0.5s. Trajectory tracking mode is off! Return to the hovering!");
       is_traj_tracking_ = false;
       tf::Vector3 current_pos = estimator_->getPos(Frame::COG, estimate_mode_);
-      tf::Vector3 current_rpy = estimator_->getEuler(Frame::COG, estimate_mode_);
+      tf::Quaternion current_q = estimator_->getQuat(Frame::COG, estimate_mode_);
+      tf::Vector3 z_b_w = tf::Matrix3x3(current_q).getColumn(2);
 
       navigator_->setTargetPosX((float)current_pos.x());
       navigator_->setTargetPosY((float)current_pos.y());
@@ -694,7 +706,8 @@ void nmpc::TiltMtServoNMPC::prepareMPCRef()
       navigator_->setTargetVelZ(0.0);
       navigator_->setTargetRoll(0.0);
       navigator_->setTargetPitch(0.0);
-      navigator_->setTargetYaw((float)current_rpy.z());
+      // NOTE: Rotate the shortest way to level, since the Euler yaw flips by 180 deg if the pitch exceeds 90 deg
+      navigator_->setTargetYaw((float)tf::getYaw(tf::shortestArcQuat(z_b_w, tf::Vector3(0, 0, 1)) * current_q));
       navigator_->setTargetOmegaX(0.0);
       navigator_->setTargetOmegaY(0.0);
       navigator_->setTargetOmegaZ(0.0);
@@ -808,7 +821,8 @@ void nmpc::TiltMtServoNMPC::setXrUrRef(const tf::Vector3& ref_pos_w, const tf::V
   // For horizon_idx == -1: add a single target point from the navigator (not a full trajectory)
   if (horizon_idx == -1)
   {
-    if (navigator_->getNaviState() == aerial_robot_navigation::TAKEOFF_STATE || is_warmup_)
+    if (navigator_->getNaviState() == aerial_robot_navigation::TAKEOFF_STATE || is_warmup_ ||
+        navigator_->getNaviState() == aerial_robot_navigation::LAND_STATE)
     {
       /* Set the reference over the entire horizon */
       // During takeoff, set the reference over the entire horizon to avoid large jump

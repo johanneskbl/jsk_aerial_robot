@@ -115,6 +115,7 @@ protected:
   // Takeoff and landing velocity limits
   bool has_restored_vel_ = false;  // whether the velocity is restored to set value when hovering
   double vel_max_, vel_min_, vel_limit_takeoff_;
+  std::vector<float> touchdown_thrust_;  // last thrust command of the MPC, ramped down during touchdown
 
   /* Initialization methods */
   virtual void initPlugins() {};

@@ -46,6 +46,7 @@ sensor_plugin:
     estimate_mode: 3  # 1<<0 + 1<<1
     sample_freq: 200.0
     cutoff_freq: 10.0
+    landing_shock_height_thre: 0.2  # [m] only check near the ground
   mocap:
     estimate_mode: 6  # 1<<1 + 1<<2
   alt:

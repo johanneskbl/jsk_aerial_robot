@@ -6,8 +6,12 @@ from abc import ABC, abstractmethod
 import rospy
 
 from nav_msgs.msg import Odometry
+from std_msgs.msg import Empty, UInt8
 from util import check_first_data_received, TrackingErrorCalculator
 from util import get_tracking_frame, get_tracking_frame_height, TRACKING_FRAME_NAMES
+
+NORMAL_LANDING_STATES = (4, 0x10)  # LAND, LOW_BATTERY
+LANDING_STATES = NORMAL_LANDING_STATES + (6, 0x11)  # STOP, FORCE_LANDING
 
 
 ##########################################
@@ -19,6 +23,7 @@ class MPCPubBase(ABC):
       - Robot name / node namespace
       - Parameter loading (T_pred, T_integ, T_samp)
       - Odom subscription of the frame tracked by the MPC & storing latest state
+      - Flight state subscription to stop when the robot is landing
       - set_ref_traj publisher
       - Timer callback scaffolding (frequency check, set 'finished' flag)
       - Abstract methods for building the MultiDOFJointTrajectory and checking finish conditions
@@ -43,8 +48,9 @@ class MPCPubBase(ABC):
         except KeyError:
             raise KeyError("Parameters for NMPC not found! Ensure the NMPC controller is running!")
 
-        # Store latest odometry here
+        # Store latest odometry and flight state here
         self.uav_odom = None
+        self.flight_state = None
 
         # The reference must describe the frame tracked by the MPC cost, so use the odometry of this frame
         # NOTE: The name of the tracked frame is also sent as header.frame_id, which the C++ controller checks.
@@ -55,7 +61,11 @@ class MPCPubBase(ABC):
         rospy.loginfo(f"{self.namespace}/{self.node_name}: Tracking {self.tracking_frame}, using {odom_topic}.")
         self.odom_sub = rospy.Subscriber(odom_topic, Odometry, self._sub_odom_callback)
 
+        self.flight_state_sub = rospy.Subscriber(f"/{robot_name}/flight_state", UInt8, self._sub_flight_state_callback)
+        self.pub_land = rospy.Publisher(f"/{robot_name}/teleop_command/land", Empty, queue_size=1)
+
         check_first_data_received(self, "uav_odom", robot_name)
+        check_first_data_received(self, "flight_state", robot_name)
 
         # Calculate tracking error
         if is_calc_rmse:
@@ -85,6 +95,16 @@ class MPCPubBase(ABC):
         """Store the latest odometry data."""
         self.uav_odom = msg
 
+    def _sub_flight_state_callback(self, msg: UInt8):
+        """Store the latest flight state."""
+        self.flight_state = msg.data
+
+    def _descend_callback(self, timer_event: rospy.timer.TimerEvent):
+        """Send the landing command again to descend, if the robot is still landing normally."""
+        if self.flight_state in NORMAL_LANDING_STATES:
+            rospy.loginfo(f"{self.namespace}/{self.node_name}: Leveled out. Descend!")
+            self.pub_land.publish(Empty())
+
     def _timer_callback(self, timer_event: rospy.timer.TimerEvent):
         """Common timer callback that handles frequency checking and calls user-defined steps."""
         # 1) Check frequency
@@ -95,11 +115,24 @@ class MPCPubBase(ABC):
                 f"timer event duration: {timer_event.last_duration * 1000:.3f} ms"
             )
 
-        # 2) Fill the trajectory from a child-class method
+        # 2) Stop the trajectory if the robot is landing
+        if self.flight_state in LANDING_STATES:
+            rospy.logwarn(f"{self.namespace}/{self.node_name}: The robot is landing. Stop the trajectory!")
+            self.is_finished = True
+            self.tmr_pt_pub.shutdown()
+
+            # NOTE: Without a trajectory, the controller returns to level hover at the current height after 0.5s. This
+            # overwrites the landing height, so the robot would not descend. So land again after leveling out.
+            if self.flight_state in NORMAL_LANDING_STATES:
+                rospy.Timer(rospy.Duration.from_sec(3.0), self._descend_callback, oneshot=True)
+            return
+
+        # 3) Fill the trajectory from a child-class method
         t_has_started = rospy.Time.now().to_sec() - self.start_time
         traj_msg = self.fill_trajectory_points(t_has_started)
 
-        # 2.1) Calculate tracking error
+
+        # 3.1) Calculate tracking error
         if hasattr(self, "track_err_calc"):
             err_px, err_py, err_pz, err_roll, err_pitch, err_yaw = self.track_err_calc.update(self.uav_odom, traj_msg)
 
@@ -110,10 +143,10 @@ class MPCPubBase(ABC):
                 f"ang_err = {err_roll:.3f} rad, {err_pitch:.3f} rad, {err_yaw:.3f} rad",
             )
 
-        # 3) Publish
+        # 4) Publish
         self.pub_trajectory_points(traj_msg)
 
-        # 4) Check if done from a child-class method
+        # 5) Check if done from a child-class method
         # is_finished can be also set by other function to quit, so we need to check it first
         if self.is_finished:
             rospy.loginfo(f"{self.namespace}/{self.node_name}: is_finished is set to True!")

@@ -159,7 +159,7 @@ class BaseModeState(smach.State):
         del self.pub_object
         self.pub_object = None
         # Return the mapped outcome.
-        return self.outcome_map.get(control_mode_state)
+        return self.outcome_map.get(control_mode_state, "done_hand_ctrl")  # no control mode when landing
 
 
 class OperationModeState(BaseModeState):

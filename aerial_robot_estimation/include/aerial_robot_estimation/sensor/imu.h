@@ -73,6 +73,7 @@ namespace sensor_plugin
     double acc_scale_, gyro_scale_, mag_scale_; /* the scale of sensor value */
     double level_acc_noise_sigma_, z_acc_noise_sigma_, level_acc_bias_noise_sigma_, z_acc_bias_noise_sigma_, angle_bias_noise_sigma_; /* sigma for kf */
     double landing_shock_force_thre_;     /* force */
+    double landing_shock_height_thre_;    /* height above the landing height, below which the shock is checked */
 
     /* sensor internal */
     double sensor_dt_;

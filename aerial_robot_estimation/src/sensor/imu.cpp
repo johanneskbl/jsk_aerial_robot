@@ -203,8 +203,11 @@ namespace sensor_plugin
         acc_non_bias_w_.at(i) = acc_w_.at(i) - acc_bias_w_.at(i);
       }
 
+    // NOTE: The height is not reliable if a sensor is lost, so check the shock at any height in this case
+    double height = estimator_->getPos(Frame::COG, estimator_->getEstimateMode()).z() - estimator_->getLandingHeight();
     if(estimator_->getLandingMode() &&
        !estimator_->getLandedFlag() &&
+       (height < landing_shock_height_thre_ || estimator_->getUnhealthLevel() == Sensor::UNHEALTH_LEVEL3) &&
        acc_w_.at(0).z() > landing_shock_force_thre_)
       {
         ROS_WARN("imu: touch to ground");
@@ -464,6 +467,7 @@ namespace sensor_plugin
     getParam<double>("angle_bias_noise_sigma", angle_bias_noise_sigma_, 0.001 );
     getParam<double>("calib_time", calib_time_, 2.0 );
     getParam<double>("landing_shock_force_thre", landing_shock_force_thre_, 5.0 );
+    getParam<double>("landing_shock_height_thre", landing_shock_height_thre_, 1000.0 ); // default: check at any height
 
     /* important scale, record here
        {

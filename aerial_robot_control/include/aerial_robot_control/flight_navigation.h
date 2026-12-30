@@ -98,33 +98,34 @@ public:
   {
     return force_landing_start_time_.toSec();
   }
+  double getTouchdownThrustRatio();
 
-    inline tf::Vector3 getTargetPos() {return target_pos_;}
-    inline tf::Vector3 getTargetVel() {return target_vel_;}
-    inline tf::Vector3 getTargetAcc() {return target_acc_;}
-    inline tf::Vector3 getTargetRPY() {return target_rpy_;}
-    inline tf::Vector3 getTargetOmega() {return target_omega_;}
+  inline tf::Vector3 getTargetPos() {return target_pos_;}
+  inline tf::Vector3 getTargetVel() {return target_vel_;}
+  inline tf::Vector3 getTargetAcc() {return target_acc_;}
+  inline tf::Vector3 getTargetRPY() {return target_rpy_;}
+  inline tf::Vector3 getTargetOmega() {return target_omega_;}
 
-    inline void setTargetRoll(float value) { target_rpy_.setX(value); }
-    inline void setTargetOmegaX(float value) { target_omega_.setX(value); }
-    inline void setTargetPitch(float value) { target_rpy_.setY(value); }
-    inline void setTargetOmegaY(float value) { target_omega_.setY(value); }
-    inline void setTargetYaw(float value) { target_rpy_.setZ(value); }
-    inline void setTargetOmegaZ(float value) { target_omega_.setZ(value); }
-    inline void setTargetRPY(tf::Vector3 value) { target_rpy_ = value; }
-    inline void setTargetOmega(tf::Vector3 value) { target_omega_ = value; }
-    inline void setTargetPosX( float value){  target_pos_.setX(value);}
-    inline void setTargetVelX( float value){  target_vel_.setX(value);}
-    inline void setTargetAccX( float value){  target_acc_.setX(value);}
-    inline void setTargetPosY( float value){  target_pos_.setY(value);}
-    inline void setTargetVelY( float value){  target_vel_.setY(value);}
-    inline void setTargetAccY( float value){  target_acc_.setY(value);}
-    inline void setTargetPosZ( float value){  target_pos_.setZ(value);}
-    inline void setTargetVelZ( float value){  target_vel_.setZ(value);}
-    inline void setTargetAccZ( float value){  target_acc_.setZ(value);}
-    inline void addTargetPosX( float value){  target_pos_ += tf::Vector3(value, 0, 0);}
-    inline void addTargetPosY( float value){  target_pos_ += tf::Vector3(0, value, 0);}
-    inline void addTargetPosZ( float value){  target_pos_ += tf::Vector3(0, 0, value);}
+  inline void setTargetRoll(float value) { target_rpy_.setX(value); }
+  inline void setTargetOmegaX(float value) { target_omega_.setX(value); }
+  inline void setTargetPitch(float value) { target_rpy_.setY(value); }
+  inline void setTargetOmegaY(float value) { target_omega_.setY(value); }
+  inline void setTargetYaw(float value) { target_rpy_.setZ(value); }
+  inline void setTargetOmegaZ(float value) { target_omega_.setZ(value); }
+  inline void setTargetRPY(tf::Vector3 value) { target_rpy_ = value; }
+  inline void setTargetOmega(tf::Vector3 value) { target_omega_ = value; }
+  inline void setTargetPosX( float value){  target_pos_.setX(value);}
+  inline void setTargetVelX( float value){  target_vel_.setX(value);}
+  inline void setTargetAccX( float value){  target_acc_.setX(value);}
+  inline void setTargetPosY( float value){  target_pos_.setY(value);}
+  inline void setTargetVelY( float value){  target_vel_.setY(value);}
+  inline void setTargetAccY( float value){  target_acc_.setY(value);}
+  inline void setTargetPosZ( float value){  target_pos_.setZ(value);}
+  inline void setTargetVelZ( float value){  target_vel_.setZ(value);}
+  inline void setTargetAccZ( float value){  target_acc_.setZ(value);}
+  inline void addTargetPosX( float value){  target_pos_ += tf::Vector3(value, 0, 0);}
+  inline void addTargetPosY( float value){  target_pos_ += tf::Vector3(0, value, 0);}
+  inline void addTargetPosZ( float value){  target_pos_ += tf::Vector3(0, 0, value);}
 
   inline void setTeleopFlag(bool teleop_flag)
   {
@@ -283,6 +284,11 @@ protected:
   double convergent_duration_;
   double z_convergent_thresh_;
   double xy_convergent_thresh_;
+
+  double touchdown_start_time_;  // negative: no touchdown
+  double touchdown_drop_du_;
+  double touchdown_stop_du_;
+  double touchdown_thrust_ratio_;
 
   /* target value */
   tf::Vector3 target_pos_, target_vel_, target_acc_;

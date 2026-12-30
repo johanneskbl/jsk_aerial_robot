@@ -25,6 +25,7 @@ BaseNavigator::BaseNavigator()
   , joy_stick_heart_beat_(false)
   , joy_stick_prev_time_(0)
   , teleop_flag_(true)
+  , touchdown_start_time_(-1)
 {
   setNaviState(ARM_OFF_STATE);
 }
@@ -810,6 +811,10 @@ void BaseNavigator::update()
     }
   }
 
+  /* NOTE: Keep the touchdown in STOP_STATE, so that the thrust stays zero until the motors are disarmed */
+  if (getNaviState() != LAND_STATE && getNaviState() != STOP_STATE)
+    touchdown_start_time_ = -1;
+
   switch (getNaviState())
   {
     case START_STATE: {
@@ -862,14 +867,24 @@ void BaseNavigator::update()
 
       if (getNaviState() > START_STATE)
       {
-        if (fabs(delta.z()) > z_convergent_thresh_)
+        double height = estimator_->getPos(Frame::COG, estimate_mode_).z() - estimator_->getLandingHeight();
+        if (fabs(height) > z_convergent_thresh_)
           convergent_start_time_ = ros::Time::now().toSec();
 
-        if (ros::Time::now().toSec() - convergent_start_time_ > convergent_duration_)
+        if (touchdown_start_time_ < 0 && ros::Time::now().toSec() - convergent_start_time_ > convergent_duration_)
+        {
+          touchdown_start_time_ = ros::Time::now().toSec();
+          ROS_WARN("Touchdown! Ramp down thrust");
+        }
+
+        // NOTE: Spinal ignores the thrust commands during force landing, so skip the ramp
+        if (touchdown_start_time_ > 0 &&
+            (force_landing_flag_ ||
+             ros::Time::now().toSec() - touchdown_start_time_ >= touchdown_drop_du_ + touchdown_stop_du_))
         {
           convergent_start_time_ = ros::Time::now().toSec();
 
-          ROS_ERROR("disarm motors");
+          ROS_ERROR("Disarm motors");
           setNaviState(STOP_STATE);
 
           setTargetXyFromCurrentState();
@@ -883,6 +898,9 @@ void BaseNavigator::update()
       break;
     }
     case HOVER_STATE: {
+      /* Restart convergence check, so that a landing from a low height does not converge immediately */
+      convergent_start_time_ = ros::Time::now().toSec();
+
       if (force_att_control_flag_)
         break;
 
@@ -990,6 +1008,28 @@ void BaseNavigator::update()
   flight_state_pub_.publish(state_msg);
 }
 
+/**
+ * @brief Thrust during the touchdown relative to the thrust at its start
+ * 1. drop: 1 -> touchdown_thrust_ratio_, linear in the thrust. The robot settles on the ground.
+ * 2. stop: touchdown_thrust_ratio_ -> 0, quadratic in the thrust, i.e., the rotor speed decreases about linearly
+ * @return Ratio in [0, 1]; 1 if the touchdown has not started
+ */
+double BaseNavigator::getTouchdownThrustRatio()
+{
+  if (touchdown_start_time_ < 0)
+    return 1.0;
+
+  double t = ros::Time::now().toSec() - touchdown_start_time_;
+  if (t < touchdown_drop_du_)
+    return 1.0 - (1.0 - touchdown_thrust_ratio_) * t / touchdown_drop_du_;
+
+  t -= touchdown_drop_du_;
+  if (t < touchdown_stop_du_)
+    return touchdown_thrust_ratio_ * pow(1.0 - t / touchdown_stop_du_, 2);
+
+  return 0.0;
+}
+
 void BaseNavigator::rosParamInit()
 {
   getParam<bool>(nhp_, "param_verbose", param_verbose_, false);
@@ -1000,6 +1040,9 @@ void BaseNavigator::rosParamInit()
   getParam<double>(nh, "convergent_duration", convergent_duration_, 1.0);
   getParam<double>(nh, "z_convergent_thresh", z_convergent_thresh_, 0.05);
   getParam<double>(nh, "xy_convergent_thresh", xy_convergent_thresh_, 0.15);
+  getParam<double>(nh, "touchdown_drop_du", touchdown_drop_du_, 0.0);  // default: disarm without a touchdown
+  getParam<double>(nh, "touchdown_stop_du", touchdown_stop_du_, 0.0);
+  getParam<double>(nh, "touchdown_thrust_ratio", touchdown_thrust_ratio_, 0.5);
   getParam<double>(nh, "max_target_vel", max_target_vel_, 0.0);
   getParam<double>(nh, "max_target_yaw_rate", max_target_yaw_rate_, 0.0);
   getParam<double>(nh, "max_target_tilt_angle", max_target_tilt_angle_, 1.0);
