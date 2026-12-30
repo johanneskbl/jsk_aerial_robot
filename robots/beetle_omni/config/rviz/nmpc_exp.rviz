@@ -352,6 +352,29 @@ Visualization Manager:
       Topic: /hand/mocap/pose
       Unreliable: false
       Value: true
+    - Class: jsk_rviz_plugin/PieChart
+      Enabled: true
+      Name: Bat Volt
+      Topic: /beetle1/battery_voltage_status
+      Value: true
+      auto color change: true
+      background color: 0; 0; 0
+      backround alpha: 0
+      clockwise rotate direction: false
+      foreground alpha: 0.699999988079071
+      foreground alpha 2: 0.4000000059604645
+      foreground color: 255; 0; 0
+      left: 128
+      max color: 25; 255; 240
+      max color change threthold: 0.32008
+      max value: 25.2
+      med color: 255; 0; 0
+      med color change threthold: 0
+      min value: 19.0228
+      show caption: true
+      size: 128
+      text size: 14
+      top: 128
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
