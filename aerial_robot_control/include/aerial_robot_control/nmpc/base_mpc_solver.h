@@ -57,6 +57,7 @@ public:
   // weights
   std::vector<double> W_;
   std::vector<double> WN_;
+  double terminal_weight_scale_ = 1.0;  // WN = scale * Q; acados does not multiply the terminal cost by a time step
 
 
   BaseMPCSolver() = default;           // should be overridden by the derived class
@@ -271,7 +272,7 @@ public:
       if (idx >= NX_ || idy >= NX_)
         throw std::length_error("idx or idy should be less than NX_");
 
-      WN_[idx + idy * NX_] = value;
+      WN_[idx + idy * NX_] = value * terminal_weight_scale_;
 
       setCostWeightEnd(WN_);
     }

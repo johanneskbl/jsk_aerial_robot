@@ -17,6 +17,12 @@ void TiltMtServoThrustDiffMPC::initActuatorStates()
 
 void TiltMtServoThrustDiffMPC::initMPCCostW()
 {
+  // For nullspace control with full terminal weight (=1.0), the solver can lock into a
+  // plan that destabilizes the system, e.g. for cartwheel, it can turn an unloaded arm the
+  // wrong way when a reference step first appears at the terminal node. This is partly due
+  // to how the reference is set iteratively
+  mpc_solver_ptr_->terminal_weight_scale_ = 0.3;
+
   /* Solver weights set with dynamic reconfigure */
   TiltMtServoNMPC::initMPCCostW();
 
