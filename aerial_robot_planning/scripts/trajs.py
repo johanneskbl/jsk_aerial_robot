@@ -256,7 +256,7 @@ class SetPointTraj(BaseTraj):
             yaw = -0.3
 
         if 4 * self.t_converge > t >= 3 * self.t_converge:
-            pitch = 1.0
+            pitch = -1.0
 
         (qx, qy, qz, qw) = tf.transformations.quaternion_from_euler(roll, pitch, yaw)
 
