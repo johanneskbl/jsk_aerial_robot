@@ -141,23 +141,22 @@ void nmpc::TiltMtNoServoDistNMPC::allocateToXU(const tf::Vector3& ref_pos_w, con
                                                std::vector<double>& u)
 {
   // The base class sets the servo angle references in x, so x is extended temporarily to move them to u
-  x.resize(13 + joint_num_);
+  x.resize(mpc_solver_ptr_->NX_ + joint_num_);
   TiltMtServoDistNMPC::allocateToXU(ref_pos_w, ref_vel_w, ref_quat_wt, ref_omega_t, ref_wrench_b, x, u);
 
   for (int i = 0; i < joint_num_; i++)
     u.at(motor_num_ + i) = x.at(13 + i);
-  x.resize(mpc_solver_ptr_->NX_);
+  x.erase(x.begin() + 13, x.begin() + 13 + joint_num_);
 }
 
 std::vector<double> nmpc::TiltMtNoServoDistNMPC::meas2VecX(bool is_ee_centric)
 {
-  // The base class appends the servo angles to the state, so NBX0_ is extended temporarily to drop them afterwards
-  // NOTE: Skip TiltMtServoDistNMPC::meas2VecX() since the model has no external wrench states
+  // The base class sets the servo angles in the state, so NBX0_ is extended temporarily to remove them afterwards
   mpc_solver_ptr_->NBX0_ += joint_num_;
-  std::vector<double> bx0 = TiltMtServoNMPC::meas2VecX(is_ee_centric);
+  std::vector<double> bx0 = TiltMtServoDistNMPC::meas2VecX(is_ee_centric);
   mpc_solver_ptr_->NBX0_ -= joint_num_;
 
-  bx0.resize(mpc_solver_ptr_->NBX0_);
+  bx0.erase(bx0.begin() + 13, bx0.begin() + 13 + joint_num_);
   return bx0;
 }
 

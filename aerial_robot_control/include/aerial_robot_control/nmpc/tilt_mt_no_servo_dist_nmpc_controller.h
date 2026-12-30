@@ -10,11 +10,10 @@ namespace nmpc
 {
 
 /**
- * @brief MPC controller without a servo angle model
+ * @brief MPC controller without a servo angle model but with a disturbance model
  * The servo angle is only an input, i.e., the servos are assumed to follow their command instantaneously.
- * The state is [p, v, q, w].
+ * The state is [p, v, q, w, f_w, tau_b] with the external wrench as in TiltMtServoDistNMPC.
  * The input is [thrust, alpha].
- * Additionally, an I-term is added as acados parameters but it has no external wrench state.
  */
 class TiltMtNoServoDistNMPC : public TiltMtServoDistNMPC
 {

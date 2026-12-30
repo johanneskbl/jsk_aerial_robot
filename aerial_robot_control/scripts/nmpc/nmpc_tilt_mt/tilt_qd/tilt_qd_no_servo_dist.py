@@ -72,7 +72,9 @@ class NMPCTiltQdNoServoDist(QDNMPCBase):
             qe_x + self.qxr,
             qe_y + self.qyr,
             qe_z + self.qzr,
-            w_t
+            w_t,
+            self.fds_w,
+            self.tau_ds_b,
         )
 
         state_y_e = state_y
@@ -102,6 +104,12 @@ class NMPCTiltQdNoServoDist(QDNMPCBase):
                 self.params["Qw_xy"],
                 self.params["Qw_xy"],
                 self.params["Qw_z"],
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
             ]
         )
         print("Q: \n", Q)
