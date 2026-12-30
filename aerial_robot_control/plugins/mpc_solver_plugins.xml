@@ -5,6 +5,9 @@
     </class>
 
     <!-- tilt qd -->
+    <class type="aerial_robot_control::mpc_solver::TiltQdNoServoDistMdlMPCSolver" base_class_type="aerial_robot_control::mpc_solver::BaseMPCSolver">
+        <description>Nonlinear Model Predictive Control with Tilt Qd Disturbance Model without Servo.</description>
+    </class>
     <class type="aerial_robot_control::mpc_solver::TiltQdServoMdlMPCSolver" base_class_type="aerial_robot_control::mpc_solver::BaseMPCSolver">
         <description>Nonlinear Model Predictive Control with Tilt Qd Servo Model.</description>
     </class>

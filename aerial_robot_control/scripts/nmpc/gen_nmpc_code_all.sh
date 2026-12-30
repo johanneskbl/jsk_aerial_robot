@@ -9,6 +9,7 @@ MODELS=(
 #    NMPCFixQdAngvelOut
 #    NMPCFixQdThrustOut
    #NMPCTiltQdNoServo
+   NMPCTiltQdNoServoDist
    NMPCTiltQdServo
    NMPCTiltQdServoDist
    #NMPCTiltQdServoImpedance

@@ -4,6 +4,8 @@ import numpy as np
 import casadi as ca
 from .qd_nmpc_base import QDNMPCBase
 from ..archive import phys_param_beetle_art as phys_art
+from . import phys_param_beetle_omni as phys_omni
+from . import phys_param_beetle_jetson as phys_jetson
 
 
 class NMPCTiltQdNoServo(QDNMPCBase):
@@ -19,10 +21,10 @@ class NMPCTiltQdNoServo(QDNMPCBase):
         model_name: str = "tilt_qd_no_servo_mdl",
         method: str = "nmpc",
         build: bool = True,
-        phys=phys_art,
+        phys=phys_jetson,
         include_cog_dist_parameter=False,
         include_motor_noise_parameter=False,
-        include_soft_constraints=False,
+        include_soft_constraints=True,
         include_quaternion_constraint=False,
         include_floor_bounds=False,
     ):
@@ -35,7 +37,7 @@ class NMPCTiltQdNoServo(QDNMPCBase):
         self.tilt = True
         self.include_servo_model = False
         self.include_servo_derivative = False
-        self.include_thrust_model = False  # TODO extend to include_thrust_derivative
+        self.include_thrust_model = False
         self.include_cog_dist_model = False
         self.include_impedance = False
 
@@ -49,7 +51,7 @@ class NMPCTiltQdNoServo(QDNMPCBase):
         self.include_quaternion_constraint = include_quaternion_constraint
 
         # Read parameters from configuration file in the robot's package
-        self.read_params("controller", "nmpc", "beetle", "BeetleNMPCNoServo.yaml")
+        self.read_params("controller", "nmpc", "beetle_omni", "BeetleNMPCNoServo.yaml")
 
         # Create acados model & solver and generate c code
         super().__init__(method=method, build=build)

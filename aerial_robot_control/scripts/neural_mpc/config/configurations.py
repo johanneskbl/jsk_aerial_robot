@@ -28,6 +28,7 @@ class EnvConfig:
         #    NMPCFixQdAngvelOut
         #    NMPCFixQdThrustOut
         #    NMPCTiltQdNoServo
+        #    NMPCTiltQdNoServoDist
         #    NMPCTiltQdServo
         #    NMPCTiltQdServoDist
         #    NMPCTiltQdServoImpedance

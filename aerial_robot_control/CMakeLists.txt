@@ -112,7 +112,7 @@ catkin_install_python(PROGRAMS
 add_library(mpc_solver_plugins src/nmpc/mpc_solver_plugins.cpp)
 target_link_libraries(mpc_solver_plugins ${catkin_LIBRARIES} acados
         # ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/fix_qd_thrust_out_mdl/c_generated_code/libacados_ocp_solver_fix_qd_thrust_out_mdl.so
-        # ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/tilt_qd_no_servo_mdl/c_generated_code/libacados_ocp_solver_tilt_qd_no_servo_mdl.so
+        ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/tilt_qd_no_servo_dist_mdl/c_generated_code/libacados_ocp_solver_tilt_qd_no_servo_dist_mdl.so
         ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/tilt_qd_servo_mdl/c_generated_code/libacados_ocp_solver_tilt_qd_servo_mdl.so
         # ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/tilt_qd_servo_dist_mdl/c_generated_code/libacados_sim_solver_tilt_qd_servo_dist_mdl.so
         ${PROJECT_SOURCE_DIR}/include/aerial_robot_control/nmpc/tilt_qd_servo_dist_mdl/c_generated_code/libacados_ocp_solver_tilt_qd_servo_dist_mdl.so
@@ -147,6 +147,7 @@ add_library(flight_control_pluginlib
   src/nmpc/base_mpc_controller.cpp
   src/nmpc/tilt_mt_servo_nmpc_controller.cpp
   src/nmpc/tilt_mt_servo_dist_nmpc_controller.cpp
+  src/nmpc/tilt_mt_no_servo_dist_nmpc_controller.cpp
   # src/nmpc/tilt_mt_servo_imp_nmpc_controller.cpp
   src/nmpc/tilt_mt_servo_thrust_dist_nmpc_controller.cpp
   # src/nmpc/tilt_mt_servo_thrust_imp_nmpc_controller.cpp

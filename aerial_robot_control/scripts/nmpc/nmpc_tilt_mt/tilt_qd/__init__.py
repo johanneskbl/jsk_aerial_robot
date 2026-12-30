@@ -1,4 +1,5 @@
 from .tilt_qd_no_servo import NMPCTiltQdNoServo
+from .tilt_qd_no_servo_dist import NMPCTiltQdNoServoDist
 from .tilt_qd_servo import NMPCTiltQdServo
 from .tilt_qd_thrust import NMPCTiltQdThrust
 from .tilt_qd_servo_thrust import NMPCTiltQdServoThrust
@@ -10,6 +11,7 @@ from .tilt_qd_servo_thrust_dist_imp import NMPCTiltQdServoThrustImpedance
 
 __all__ = [
     "NMPCTiltQdNoServo",
+    "NMPCTiltQdNoServoDist",
     "NMPCTiltQdServo",
     "NMPCTiltQdThrust",
     "NMPCTiltQdServoThrust",
