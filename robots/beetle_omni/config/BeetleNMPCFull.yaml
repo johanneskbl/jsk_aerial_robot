@@ -73,7 +73,7 @@ controller:
     Qw_z: 5
     Qa: 2
     Rt: 2
-    Rac_d: 450  # difference of ac (250 with t_servo = 17 ms, 450 with t_servo = 9 ms)
+    Rac_d: 250  # difference of ac (250 with t_servo = 17 ms, 600 with t_servo = 9 ms)
 
     # Slack constraint weights
     linear_slack_weight: 100
