@@ -66,6 +66,10 @@ class MPCTrajPtPub(MPCPubJointTraj):
         """
         multi_dof_joint_traj = MultiDOFJointTrajectory()
 
+        # Some trajectories depend on the position of the robot, e.g., to switch to the next waypoint
+        pos = self.uav_odom.pose.pose.position
+        self.traj.update_position(t_elapsed, pos.x, pos.y, pos.z)
+
         # For certain rotation-based trajectories, we might keep the same reference
         # across the entire horizon
         if hasattr(self.traj, "use_constant_ref") and self.traj.use_constant_ref is True:

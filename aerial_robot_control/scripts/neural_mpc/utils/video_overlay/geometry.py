@@ -403,9 +403,10 @@ def circle_reference(radius: float = 1.0, z: float = 0.73, n: int = 720,
                      t0_at_angle: float = 0.0) -> np.ndarray:
     """Sample aerial_robot_planning/scripts/trajs.py::CircleTraj as (n, 3) world points.
 
-    CircleTraj.get_3d_pt(t) = (r cos(w t), r sin(w t), z), i.e. a circle of radius
-    `r` about the world z axis, traversed counter-clockwise seen from above,
-    starting at (+r, 0).  With the defaults in trajs.py:
+    CircleTraj.get_3d_pt(t) = (r cos(w t + pi/2), r sin(w t + pi/2), z), i.e. a circle
+    of radius `r` about the world z axis, traversed counter-clockwise seen from above,
+    starting at (0, +r), which is `t0_at_angle` = pi/2.  Flights recorded before
+    2026-12-28 started at (+r, 0), the default here.  With the defaults in trajs.py:
         r = 1.0 m,  z = 0.2 + 0.27 + 0.26 = 0.73 m
     and z is the commanded height of the *ball end-effector* (`ee_contact`),
     because pub_mpc_base.py tracks /<robot>/uav/ee_contact/odom when it exists.
