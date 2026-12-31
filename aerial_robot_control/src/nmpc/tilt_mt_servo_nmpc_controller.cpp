@@ -690,10 +690,11 @@ void nmpc::TiltMtServoNMPC::prepareMPCRef()
   if (is_traj_tracking_)
   {
     const ros::Duration t_since_traj = ros::Time::now() - x_u_ref_.header.stamp;
-    if (t_since_traj > ros::Duration(0.5))
+    if (t_since_traj > ros::Duration(0.5) || navigator_->getNaviState() == aerial_robot_navigation::LAND_STATE)
     {
-      ROS_INFO("No traj msg for 0.5s. Trajectory tracking mode is off! Return to the hovering!");
+      ROS_INFO("No traj msg for 0.5s or landing. Trajectory tracking mode is off! Return to the hovering!");
       is_traj_tracking_ = false;
+      last_traj_msg_.points.clear();
       tf::Vector3 current_pos = estimator_->getPos(Frame::COG, estimate_mode_);
       tf::Quaternion current_q = estimator_->getQuat(Frame::COG, estimate_mode_);
       tf::Vector3 z_b_w = tf::Matrix3x3(current_q).getColumn(2);

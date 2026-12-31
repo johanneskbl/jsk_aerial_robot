@@ -290,6 +290,13 @@ protected:
   double touchdown_stop_du_;
   double touchdown_thrust_ratio_;
 
+  double level_out_start_time_;  // negative: no level out
+  double level_out_unsteady_time_;
+  double level_out_du_;
+  double level_out_steady_du_;
+  double level_out_tilt_thresh_;
+  double level_out_rate_thresh_;
+
   /* target value */
   tf::Vector3 target_pos_, target_vel_, target_acc_;
   tf::Vector3 target_rpy_, target_omega_;

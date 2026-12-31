@@ -26,6 +26,7 @@ BaseNavigator::BaseNavigator()
   , joy_stick_prev_time_(0)
   , teleop_flag_(true)
   , touchdown_start_time_(-1)
+  , level_out_start_time_(-1)
 {
   setNaviState(ARM_OFF_STATE);
 }
@@ -761,12 +762,42 @@ void BaseNavigator::update()
   /* sensor health check */
   if (estimator_->getUnhealthLevel() == Sensor::UNHEALTH_LEVEL3 && !force_landing_flag_)
   {
-    if (getNaviState() == TAKEOFF_STATE || getNaviState() == HOVER_STATE || getNaviState() == LAND_STATE)
-      ROS_WARN("Sensor Unhealth Level%d: force landing state", estimator_->getUnhealthLevel());
-    spinal::FlightConfigCmd flight_config_cmd;
-    flight_config_cmd.cmd = spinal::FlightConfigCmd::FORCE_LANDING_CMD;
-    flight_config_pub_.publish(flight_config_cmd);
-    force_landing_flag_ = true;
+    const bool in_flight =
+        getNaviState() == TAKEOFF_STATE || getNaviState() == HOVER_STATE || getNaviState() == LAND_STATE;
+
+    const double now = ros::Time::now().toSec();
+
+    /* Level out first, since spinal keeps the last thrust distribution during force landing */
+    if (in_flight && level_out_du_ > 0 && level_out_start_time_ < 0)
+    {
+      ROS_ERROR("Sensor Unhealth Level%d: level out before force landing", estimator_->getUnhealthLevel());
+      level_out_start_time_ = now;
+      level_out_unsteady_time_ = now;
+      setNaviState(LAND_STATE);  // reject the reference trajectory
+      setTargetRoll(0);
+      setTargetPitch(0);
+    }
+
+    const double tilt = acos(std::min(1.0, estimator_->getOrientation(Frame::COG, estimate_mode_)[2][2]));
+    const double rate = estimator_->getAngularVel(Frame::COG, estimate_mode_).length();
+    if (tilt > level_out_tilt_thresh_ || rate > level_out_rate_thresh_)
+      level_out_unsteady_time_ = now;
+
+    if (in_flight && now - level_out_start_time_ < level_out_du_ &&
+        now - level_out_unsteady_time_ < level_out_steady_du_)
+    {
+      // NOTE: The acceleration while leveling out can be mistaken for the shock of a touchdown
+      estimator_->setLandedFlag(false);
+    }
+    else
+    {
+      if (in_flight)
+        ROS_WARN("Sensor Unhealth Level%d: force landing state", estimator_->getUnhealthLevel());
+      spinal::FlightConfigCmd flight_config_cmd;
+      flight_config_cmd.cmd = spinal::FlightConfigCmd::FORCE_LANDING_CMD;
+      flight_config_pub_.publish(flight_config_cmd);
+      force_landing_flag_ = true;
+    }
   }
 
   if (getNaviState() == TAKEOFF_STATE || getNaviState() == HOVER_STATE)
@@ -1043,6 +1074,10 @@ void BaseNavigator::rosParamInit()
   getParam<double>(nh, "touchdown_drop_du", touchdown_drop_du_, 0.0);  // default: disarm without a touchdown
   getParam<double>(nh, "touchdown_stop_du", touchdown_stop_du_, 0.0);
   getParam<double>(nh, "touchdown_thrust_ratio", touchdown_thrust_ratio_, 0.5);
+  getParam<double>(nh, "level_out_du", level_out_du_, 0.0);  // default: force landing without leveling out
+  getParam<double>(nh, "level_out_steady_du", level_out_steady_du_, 0.0);
+  getParam<double>(nh, "level_out_tilt_thresh", level_out_tilt_thresh_, 0.1);
+  getParam<double>(nh, "level_out_rate_thresh", level_out_rate_thresh_, 0.5);
   getParam<double>(nh, "max_target_vel", max_target_vel_, 0.0);
   getParam<double>(nh, "max_target_yaw_rate", max_target_yaw_rate_, 0.0);
   getParam<double>(nh, "max_target_tilt_angle", max_target_tilt_angle_, 1.0);

@@ -21,6 +21,12 @@ navigation:
 
   force_landing_to_halt_du: 2.0  # [s] hold the landing buttons to force land
 
+  # Sensor outage in flight: level out before the force landing, since spinal keeps the last thrust distribution
+  level_out_du: 1.5  # [s] maximum duration
+  level_out_steady_du: 0.2  # [s] stay below the thresholds for this duration
+  level_out_tilt_thresh: 0.1  # [rad]
+  level_out_rate_thresh: 0.2  # [rad/s]
+
   # teleop operation
   max_target_vel: 0.5
   joy_target_vel_interval: 0.005  # 0.2 / 20 = 0.01, 0.005 ~ 0.01  m/s

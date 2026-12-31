@@ -99,6 +99,7 @@ namespace sensor_plugin
       getParam<bool>("variable_sensor_tf_flag", variable_sensor_tf_flag_, false);
       getParam<double>("reset_duration", reset_duration_, 1.0);
       getParam<double>("health_timeout", health_timeout_, 0.5);
+      getParam<double>("outage_report_thresh", outage_report_thresh_, 0.0); // 0: report an outage only once after health_timeout
       getParam<int>("unhealth_level", unhealth_level_, 0);
       getParam<double>("health_check_rate", health_check_rate_, 100.0);
       getParam<bool>("time_sync", time_sync_, false);
@@ -189,6 +190,7 @@ namespace sensor_plugin
     vector<double> health_stamp_;
     double health_check_rate_;
     double health_timeout_;
+    double outage_report_thresh_;
     int unhealth_level_;
 
 
@@ -204,16 +206,23 @@ namespace sensor_plugin
     {
       boost::lock_guard<boost::mutex> lock(health_check_mutex_);
 
-      /* this will call only once, no recovery */
       for(int i = 0; i < health_.size(); i++)
         {
-          if(ros::Time::now().toSec() - health_stamp_.at(i) > health_timeout_ && health_.at(i)) //  && !simulation_
+          if(!health_.at(i)) continue;
+
+          /* NOTE: With outage_report_thresh, short outages are also reported, and continuously until the data returns */
+          const double du = ros::Time::now().toSec() - health_stamp_.at(i);
+          const bool report_continuously = outage_report_thresh_ > 0;
+          if(du > (report_continuously ? outage_report_thresh_ : health_timeout_))
+            ROS_ERROR("[%s, chan%d]: can not get fresh sensor data for %f[sec]", indexed_nhp_.getNamespace().c_str(), i, du);
+
+          /* no recovery of the unhealth level */
+          if(du > health_timeout_) //  && !simulation_
             {
-              ROS_ERROR("[%s, chan%d]: can not get fresh sensor data for %f[sec]", indexed_nhp_.getNamespace().c_str(), i, ros::Time::now().toSec() - health_stamp_.at(i));
               /* TODO: the solution to unhealth should be more clever */
               estimator_->setUnhealthLevel(unhealth_level_);
 
-              health_.at(i) = false;
+              health_.at(i) = report_continuously;
             }
         }
     }
@@ -244,11 +253,14 @@ namespace sensor_plugin
     {
       boost::lock_guard<boost::mutex> lock(health_check_mutex_);
 
+      const double du = ros::Time::now().toSec() - health_stamp_[chan];
       if(!health_[chan])
         {
           health_[chan] = true;
-          ROS_WARN("%s: get sensor data, du: %f", indexed_nhp_.getNamespace().c_str(), ros::Time::now().toSec() - health_stamp_[chan]);
+          ROS_WARN("%s: get sensor data, du: %f", indexed_nhp_.getNamespace().c_str(), du);
         }
+      else if(outage_report_thresh_ > 0 && du > outage_report_thresh_) // NOTE: healthCheck() can miss outages shorter than its period
+        ROS_ERROR("[%s, chan%d]: get sensor data again after an outage of %f[sec]", indexed_nhp_.getNamespace().c_str(), chan, du);
       health_stamp_[chan] = ros::Time::now().toSec();
     }
 
